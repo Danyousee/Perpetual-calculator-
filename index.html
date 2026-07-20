@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
-    <title>Perpetual Risk Calculator + Journal</title>
-    
+    <title>Perpetual Risk Calculator + Pro Journal</title>
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1565ff">
@@ -12,10 +11,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Risk Calc">
     <link rel="apple-touch-icon" href="launchericon-192x192.png">
-    
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    
     <style>
         /* ===========================
            RESET & ANIMATION
@@ -27,11 +22,10 @@
             font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             -webkit-tap-highlight-color: transparent;
         }
-
         html {
             font-size: 16px;
+            scroll-behavior: smooth;
         }
-
         body {
             background: #f4f8ff;
             color: #1d3557;
@@ -40,15 +34,65 @@
             display: flex;
             align-items: flex-start;
             justify-content: center;
+            transition: background 0.3s, color 0.3s;
         }
-
+        body.dark-mode {
+            background: #0d1b2a;
+            color: #e0e0e0;
+        }
+        body.dark-mode .card,
+        body.dark-mode .result-card,
+        body.dark-mode .journal-entry,
+        body.dark-mode .journal-stat,
+        body.dark-mode .journal-form,
+        body.dark-mode .stat-mini,
+        body.dark-mode .chart-placeholder {
+            background: #1a2a3a;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        body.dark-mode input,
+        body.dark-mode select,
+        body.dark-mode textarea {
+            background: #2a3a4a;
+            border-color: #3a4a5a;
+            color: #e0e0e0;
+        }
+        body.dark-mode .nav-btn {
+            background: #2a3a4a;
+            color: #6b9fff;
+        }
+        body.dark-mode .nav-btn.active {
+            background: #1565ff;
+            color: #fff;
+        }
+        body.dark-mode .direction button {
+            background: #2a3a4a;
+            color: #e0e0e0;
+        }
+        body.dark-mode .direction .active {
+            background: #1565ff;
+            color: #fff;
+        }
+        body.dark-mode .secondary {
+            background: #2a3a4a;
+            color: #e0e0e0;
+            border-color: #3a4a5a !important;
+        }
+        body.dark-mode .filter-btn {
+            border-color: #3a4a5a;
+            color: #a0a0a0;
+        }
+        body.dark-mode .filter-btn.active {
+            border-color: #1565ff;
+            background: #1a2a4a;
+            color: #6b9fff;
+        }
         .container {
             max-width: 500px;
             width: 100%;
             margin: 0 auto;
             padding: 0 4px;
         }
-
         /* ===========================
            ANIMATED CARDS
         ============================ */
@@ -61,18 +105,10 @@
             box-shadow: 0 8px 20px rgba(20, 70, 150, .07);
             transition: all 0.2s;
         }
-
         @keyframes fade {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
-            to {
-                opacity: 1;
-                transform: none;
-            }
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: none; }
         }
-
         /* ===========================
            HEADER
         ============================ */
@@ -99,6 +135,7 @@
             display: flex;
             gap: 8px;
             align-items: center;
+            flex-wrap: wrap;
         }
         .nav-btn {
             border: none;
@@ -120,7 +157,21 @@
         .nav-btn:active {
             transform: scale(0.97);
         }
-
+        .dark-toggle {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 30px;
+            transition: 0.3s;
+        }
+        .dark-toggle:hover {
+            background: #eaf2ff;
+        }
+        body.dark-mode .dark-toggle:hover {
+            background: #2a3a4a;
+        }
         /* ===========================
            ACCOUNT CARD
         ============================ */
@@ -143,7 +194,6 @@
         .account-card .card-title span i {
             color: #1565ff;
         }
-
         /* ===========================
            INPUTS / SELECTS
         ============================ */
@@ -181,7 +231,6 @@
             -webkit-appearance: none;
             margin: 0;
         }
-
         label {
             display: flex;
             align-items: center;
@@ -190,10 +239,22 @@
             font-weight: 700;
             font-size: 15px;
         }
-
         /* ===========================
-           BLUE ICONS for Entry, Stop, Take Profit, Trade Direction
+           ICONS - Using Unicode/Emoji as fallback
         ============================ */
+        .icon {
+            display: inline-block;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 1;
+        }
+        .fa-solid, .fa-regular, .fa-brands {
+            display: inline-block;
+            font-style: normal;
+            font-variant: normal;
+            text-rendering: auto;
+            line-height: 1;
+        }
         .blue-icon i {
             color: #1565ff !important;
         }
@@ -206,7 +267,6 @@
         .blue-icon .direction .active i {
             color: #fff !important;
         }
-
         /* ===========================
            LAYOUT
         ============================ */
@@ -215,12 +275,16 @@
             grid-template-columns: 1fr 1fr;
             gap: 12px;
         }
+        .three-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
         .settings {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 12px;
         }
-
         /* ===========================
            DIRECTION TOGGLE
         ============================ */
@@ -262,7 +326,6 @@
         .direction button:active {
             transform: scale(0.97);
         }
-
         /* ===========================
            RISK SLIDER
         ============================ */
@@ -321,7 +384,6 @@
             cursor: pointer;
             border: none;
         }
-
         /* ===========================
            MARGIN REQUIRED CARD
         ============================ */
@@ -357,7 +419,6 @@
             font-size: 22px;
             font-weight: 700;
         }
-
         /* ===========================
            RESULTS GRID
         ============================ */
@@ -403,10 +464,12 @@
         .red h2 {
             color: #ff3b4a;
         }
+        .green h2 {
+            color: #22a65e;
+        }
         .status-safe h2 { color: #22a65e; }
         .status-high h2 { color: #f9a825; }
         .status-danger h2 { color: #ff3b4a; }
-
         /* ===========================
            BUTTONS
         ============================ */
@@ -472,7 +535,44 @@
         .success-btn:active {
             background: #1a7a45;
         }
-
+        .warning-btn {
+            background: #f9a825;
+            color: white;
+        }
+        .warning-btn:active {
+            background: #c77d00;
+        }
+        .outline-btn {
+            background: transparent;
+            border: 2px solid #1565ff;
+            color: #1565ff;
+        }
+        .floating-add {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #1565ff;
+            color: white;
+            border: none;
+            font-size: 28px;
+            box-shadow: 0 4px 20px rgba(21, 101, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .floating-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 30px rgba(21, 101, 255, 0.5);
+        }
+        .floating-add:active {
+            transform: scale(0.95);
+        }
         /* ===========================
            JOURNAL SECTION
         ============================ */
@@ -488,14 +588,95 @@
         .calculator-section.hidden {
             display: none;
         }
-
+        /* ===========================
+           JOURNAL STATS DASHBOARD
+        ============================ */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .stats-grid .journal-stat {
+            background: #fff;
+            border-radius: 16px;
+            padding: 10px 8px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .04);
+            transition: all 0.2s;
+        }
+        .stats-grid .journal-stat .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1565ff;
+        }
+        .stats-grid .journal-stat .stat-label {
+            font-size: 10px;
+            color: #708090;
+            margin-top: 2px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .stats-grid .journal-stat .stat-value.positive {
+            color: #22a65e;
+        }
+        .stats-grid .journal-stat .stat-value.negative {
+            color: #ff3b4a;
+        }
+        .stats-grid .journal-stat .stat-value.neutral {
+            color: #708090;
+        }
+        .stats-scroll {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 4px 0 12px 0;
+            margin-bottom: 8px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .stats-scroll .stat-mini {
+            flex: 0 0 auto;
+            background: #fff;
+            border-radius: 14px;
+            padding: 8px 14px;
+            min-width: 80px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+        }
+        .stats-scroll .stat-mini .mini-value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1565ff;
+        }
+        .stats-scroll .stat-mini .mini-label {
+            font-size: 9px;
+            color: #708090;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-weight: 600;
+        }
+        .stats-scroll .stat-mini .mini-value.positive { color: #22a65e; }
+        .stats-scroll .stat-mini .mini-value.negative { color: #ff3b4a; }
+        /* ===========================
+           JOURNAL ENTRY CARD
+        ============================ */
         .journal-entry {
             background: #f8faff;
-            border-radius: 16px;
+            border-radius: 18px;
             padding: 14px;
             margin-bottom: 12px;
             border-left: 4px solid #1565ff;
-            transition: all 0.2s;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        .journal-entry.expanded {
+            border-left-color: #1565ff;
+            background: #f0f6ff;
+        }
+        body.dark-mode .journal-entry.expanded {
+            background: #1a2a3a;
         }
         .journal-entry .entry-header {
             display: flex;
@@ -506,34 +687,38 @@
             gap: 6px;
         }
         .journal-entry .entry-header .entry-date {
-            font-size: 13px;
+            font-size: 12px;
             color: #708090;
             font-weight: 600;
         }
-        .journal-entry .entry-header .entry-actions {
+        .journal-entry .entry-header .entry-badges {
             display: flex;
             gap: 6px;
+            flex-wrap: wrap;
         }
-        .journal-entry .entry-header .entry-actions button {
-            border: none;
-            background: none;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: all 0.2s;
+        .badge {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
-        .journal-entry .entry-header .entry-actions .delete-entry {
-            color: #ff3b4a;
-        }
-        .journal-entry .entry-header .entry-actions .delete-entry:hover {
-            background: #ffebee;
-        }
+        .badge-win { background: #e8f5e9; color: #22a65e; }
+        .badge-loss { background: #ffebee; color: #ff3b4a; }
+        .badge-long { background: #e3f2fd; color: #1565ff; }
+        .badge-short { background: #fce4ec; color: #e53935; }
+        .badge-pair { background: #e8eaf6; color: #3949ab; }
+        .badge-rating { background: #fff3e0; color: #e65100; }
+        .badge-strategy { background: #e0f7fa; color: #00838f; }
+        .badge-timeframe { background: #f3e5f5; color: #7b1fa2; }
         .journal-entry .entry-details {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr 1fr 1fr;
             gap: 6px;
-            font-size: 14px;
+            font-size: 13px;
+            margin-top: 8px;
         }
         .journal-entry .entry-details span {
             color: #1d3557;
@@ -541,6 +726,9 @@
         .journal-entry .entry-details .label {
             color: #708090;
             font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
         }
         .journal-entry .entry-notes {
             margin-top: 8px;
@@ -549,7 +737,53 @@
             font-size: 14px;
             color: #4a5a6a;
         }
-
+        .journal-entry .entry-expandable {
+            display: none;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #dfe8ff;
+        }
+        .journal-entry.expanded .entry-expandable {
+            display: block;
+            animation: fade .3s ease;
+        }
+        .journal-entry .entry-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .journal-entry .entry-actions button {
+            border: none;
+            background: #eef4ff;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .journal-entry .entry-actions button:hover {
+            background: #dce6ff;
+        }
+        .journal-entry .entry-actions .delete-btn { color: #ff3b4a; }
+        .journal-entry .entry-actions .delete-btn:hover { background: #ffebee; }
+        .journal-entry .entry-actions .edit-btn { color: #1565ff; }
+        .journal-entry .entry-actions .favorite-btn { color: #f9a825; }
+        .journal-entry .entry-actions .favorite-btn.active { color: #f9a825; background: #fff3e0; }
+        .journal-entry .entry-pnl {
+            font-size: 20px;
+            font-weight: 700;
+            text-align: right;
+        }
+        .journal-entry .entry-pnl.positive { color: #22a65e; }
+        .journal-entry .entry-pnl.negative { color: #ff3b4a; }
+        /* ===========================
+           JOURNAL FORM
+        ============================ */
         .journal-form {
             background: #f8faff;
             border-radius: 16px;
@@ -567,7 +801,7 @@
         .journal-form .form-row select,
         .journal-form .form-row textarea {
             height: 42px;
-            font-size: 16px;
+            font-size: 15px;
             padding: 8px 12px;
         }
         .journal-form .form-row textarea {
@@ -590,37 +824,63 @@
         .journal-form .form-actions button:active {
             transform: scale(0.96);
         }
-
-        .journal-stats {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 16px;
+        .star-rating {
+            display: flex;
+            gap: 4px;
         }
-        .journal-stat {
-            background: #fff;
-            border-radius: 16px;
-            padding: 12px;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, .04);
+        .star-rating .star {
+            font-size: 24px;
+            cursor: pointer;
+            color: #ddd;
+            transition: 0.2s;
         }
-        .journal-stat .stat-value {
-            font-size: 22px;
-            font-weight: 700;
+        .star-rating .star.active {
+            color: #f9a825;
+        }
+        /* ===========================
+           SEARCH & FILTERS
+        ============================ */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            align-items: center;
+        }
+        .filter-bar input,
+        .filter-bar select {
+            height: 38px;
+            font-size: 14px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            flex: 1;
+            min-width: 100px;
+        }
+        .filter-bar .filter-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+        .filter-btn {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 2px solid #dfe8ff;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #708090;
+        }
+        .filter-btn.active {
+            border-color: #1565ff;
+            background: #eaf2ff;
             color: #1565ff;
         }
-        .journal-stat .stat-label {
-            font-size: 12px;
-            color: #708090;
-            margin-top: 2px;
-        }
-        .journal-stat .stat-value.positive {
-            color: #22a65e;
-        }
-        .journal-stat .stat-value.negative {
-            color: #ff3b4a;
-        }
-
+        /* ===========================
+           EMPTY STATE
+        ============================ */
         .empty-journal {
             text-align: center;
             padding: 40px 20px;
@@ -631,179 +891,161 @@
             color: #dfe8ff;
             margin-bottom: 12px;
         }
-
+        /* ===========================
+           MODAL
+        ============================ */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal {
+            background: #fff;
+            border-radius: 24px;
+            padding: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: fade .3s ease;
+        }
+        body.dark-mode .modal {
+            background: #1a2a3a;
+        }
+        .modal h2 {
+            margin-bottom: 16px;
+            font-size: 20px;
+        }
+        .modal .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .modal .modal-actions button {
+            flex: 1;
+            height: 44px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        /* ===========================
+           CHART PLACEHOLDER
+        ============================ */
+        .chart-placeholder {
+            background: #f8faff;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #708090;
+            font-size: 14px;
+        }
+        .chart-placeholder i {
+            font-size: 32px;
+            color: #dfe8ff;
+            margin-bottom: 8px;
+        }
+        body.dark-mode .chart-placeholder {
+            background: #1a2a3a;
+        }
+        /* ===========================
+           SKELETON LOADING
+        ============================ */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+            height: 20px;
+            margin-bottom: 8px;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        body.dark-mode .skeleton {
+            background: linear-gradient(90deg, #2a3a4a 25%, #3a4a5a 50%, #2a3a4a 75%);
+        }
         /* ===========================
            MOBILE OPTIMIZATIONS
         ============================ */
         @media(max-width:480px) {
-            body {
-                padding: 8px;
-            }
-            .card {
-                padding: 12px;
-                margin-bottom: 10px;
-                border-radius: 16px;
-            }
-            header h1 {
-                font-size: 19px;
-            }
-            .nav-btn {
-                font-size: 12px;
-                padding: 6px 12px;
-            }
-            .account-card {
-                padding: 14px;
-            }
-            .card-title {
-                font-size: 14px;
-                margin-bottom: 10px;
-            }
-            input,
-            select,
-            textarea {
-                height: 42px;
-                font-size: 16px;
-                padding: 8px 12px;
-                border-radius: 14px;
-            }
-            textarea {
-                height: 60px;
-            }
-            label {
-                font-size: 14px;
-                margin-bottom: 4px;
-            }
-            .two-column {
-                gap: 8px;
-            }
-            .settings {
-                gap: 8px;
-            }
-            .direction button {
-                height: 40px;
-                font-size: 13px;
-                border-radius: 14px;
-            }
-            .direction button i {
-                font-size: 15px;
-            }
-            .risk-top {
-                margin-bottom: 10px;
-            }
-            .risk-top span {
-                font-size: 14px;
-            }
-            #riskValue {
-                font-size: 15px;
-                padding: 4px 12px;
-                min-width: 40px;
-            }
-            .margin-card .result-line {
-                font-size: 14px;
-            }
-            .margin-card .result-line span i {
-                font-size: 17px;
-                width: 34px;
-                height: 34px;
-                padding: 5px;
-                border-radius: 10px;
-            }
-            .margin-card .result-line strong {
-                font-size: 19px;
-            }
-            .results-grid {
-                gap: 8px;
-            }
-            .result-card {
-                padding: 10px;
-                border-radius: 14px;
-            }
-            .result-card small {
-                font-size: 11px;
-                margin-bottom: 4px;
-            }
-            .result-card small i {
-                font-size: 11px;
-                width: 14px;
-            }
-            .result-card h2 {
-                font-size: 18px;
-            }
-            .buttons button {
-                height: 44px;
-                font-size: 14px;
-                min-width: 70px;
-                border-radius: 14px;
-            }
-            .journal-stats {
-                grid-template-columns: 1fr 1fr 1fr;
-                gap: 6px;
-            }
-            .journal-stat {
-                padding: 8px;
-            }
-            .journal-stat .stat-value {
-                font-size: 18px;
-            }
-            .journal-stat .stat-label {
-                font-size: 11px;
-            }
-            .journal-entry .entry-details {
-                grid-template-columns: 1fr 1fr;
-                font-size: 13px;
-            }
-            .journal-form .form-row input,
-            .journal-form .form-row select,
-            .journal-form .form-row textarea {
-                height: 38px;
-                font-size: 15px;
-            }
-            .journal-form .form-row textarea {
-                height: 50px;
-            }
+            body { padding: 8px; }
+            .card { padding: 12px; margin-bottom: 10px; border-radius: 16px; }
+            header h1 { font-size: 19px; }
+            .nav-btn { font-size: 12px; padding: 6px 12px; }
+            .account-card { padding: 14px; }
+            .card-title { font-size: 14px; margin-bottom: 10px; }
+            input, select, textarea { height: 42px; font-size: 16px; padding: 8px 12px; border-radius: 14px; }
+            textarea { height: 60px; }
+            label { font-size: 14px; margin-bottom: 4px; }
+            .two-column { gap: 8px; }
+            .three-column { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+            .settings { gap: 8px; }
+            .direction button { height: 40px; font-size: 13px; border-radius: 14px; }
+            .direction button i { font-size: 15px; }
+            .risk-top { margin-bottom: 10px; }
+            .risk-top span { font-size: 14px; }
+            #riskValue { font-size: 15px; padding: 4px 12px; min-width: 40px; }
+            .margin-card .result-line { font-size: 14px; }
+            .margin-card .result-line span i { font-size: 17px; width: 34px; height: 34px; padding: 5px; border-radius: 10px; }
+            .margin-card .result-line strong { font-size: 19px; }
+            .results-grid { gap: 8px; }
+            .result-card { padding: 10px; border-radius: 14px; }
+            .result-card small { font-size: 11px; margin-bottom: 4px; }
+            .result-card small i { font-size: 11px; width: 14px; }
+            .result-card h2 { font-size: 18px; }
+            .buttons button { height: 44px; font-size: 14px; min-width: 70px; border-radius: 14px; }
+            .stats-grid { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+            .stats-grid .journal-stat { padding: 8px; }
+            .stats-grid .journal-stat .stat-value { font-size: 18px; }
+            .stats-grid .journal-stat .stat-label { font-size: 9px; }
+            .journal-entry .entry-details { grid-template-columns: 1fr 1fr; font-size: 13px; }
+            .journal-form .form-row input, .journal-form .form-row select, .journal-form .form-row textarea { height: 38px; font-size: 15px; }
+            .journal-form .form-row textarea { height: 50px; }
+            .floating-add { width: 52px; height: 52px; font-size: 24px; bottom: 16px; right: 16px; }
+            .stats-scroll .stat-mini { padding: 6px 12px; min-width: 70px; }
+            .stats-scroll .stat-mini .mini-value { font-size: 14px; }
+            .filter-bar input, .filter-bar select { height: 34px; font-size: 13px; min-width: 80px; }
+            .filter-btn { font-size: 11px; padding: 4px 10px; }
+            .journal-entry .entry-pnl { font-size: 17px; }
         }
-
         @media(max-width:380px) {
-            .two-column {
-                grid-template-columns: 1fr 1fr;
-                gap: 6px;
-            }
-            .settings {
-                grid-template-columns: 1fr 1fr;
-                gap: 6px;
-            }
-            .results-grid {
-                gap: 6px;
-            }
-            .result-card h2 {
-                font-size: 16px;
-            }
-            .card {
-                padding: 10px;
-                margin-bottom: 8px;
-            }
-            input,
-            select {
-                height: 38px;
-                font-size: 14px;
-                padding: 6px 10px;
-            }
+            .two-column { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .settings { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .results-grid { gap: 6px; }
+            .result-card h2 { font-size: 16px; }
+            .card { padding: 10px; margin-bottom: 8px; }
+            input, select { height: 38px; font-size: 14px; padding: 6px 10px; }
+            .stats-grid { grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
+            .stats-grid .journal-stat .stat-value { font-size: 15px; }
+            .journal-entry .entry-details { grid-template-columns: 1fr 1fr; font-size: 12px; }
         }
-
-        /* Prevent zoom on input focus for iOS */
         @supports (-webkit-touch-callout: none) {
-            input,
-            select,
-            textarea {
-                font-size: 16px;
-            }
+            input, select, textarea { font-size: 16px; }
         }
     </style>
 </head>
 <body>
-
 <div class="container">
-
     <!-- Header -->
     <header>
         <div>
@@ -811,8 +1053,9 @@
             <p>Modern • Accurate • Real-time</p>
         </div>
         <div class="header-actions">
-            <button id="calcTabBtn" class="nav-btn active"><i class="fa-solid fa-calculator"></i> Calc</button>
-            <button id="journalTabBtn" class="nav-btn"><i class="fa-solid fa-book"></i> Journal</button>
+            <button id="darkModeToggle" class="dark-toggle">🌙</button>
+            <button id="calcTabBtn" class="nav-btn active">📊 Calc</button>
+            <button id="journalTabBtn" class="nav-btn">📖 Journal</button>
         </div>
     </header>
 
@@ -820,51 +1063,46 @@
     <!-- CALCULATOR SECTION -->
     <!-- ======================== -->
     <div id="calculatorSection" class="calculator-section">
-
         <!-- Account Balance -->
         <section class="card account-card">
             <div class="card-title">
-                <span><i class="fa-solid fa-wallet"></i> Account Balance (USDT)</span>
+                <span>💰 Account Balance (USDT)</span>
                 <small>Collateral</small>
             </div>
             <input id="balance" type="number" placeholder="10" inputmode="decimal">
         </section>
 
-        <!-- Trade Direction with Blue Icons -->
+        <!-- Trade Direction -->
         <section class="card blue-icon">
-            <label><i class="fa-solid fa-arrow-right-arrow-left"></i> Trade Direction</label>
+            <label>↔️ Trade Direction</label>
             <div class="direction">
-                <button id="longBtn" class="active">
-                    <i class="fa-solid fa-arrow-trend-up"></i> Long
-                </button>
-                <button id="shortBtn">
-                    <i class="fa-solid fa-arrow-trend-down"></i> Short
-                </button>
+                <button id="longBtn" class="active">📈 Long</button>
+                <button id="shortBtn">📉 Short</button>
             </div>
         </section>
 
-        <!-- Entry + Stop with Blue Icons -->
+        <!-- Entry + Stop -->
         <section class="card two-column blue-icon">
             <div class="field">
-                <label><i class="fa-solid fa-arrow-up"></i> Entry Price</label>
+                <label>⬆️ Entry Price</label>
                 <input id="entry" type="number" inputmode="decimal" step="any">
             </div>
             <div class="field">
-                <label><i class="fa-solid fa-arrow-down"></i> Stop Loss</label>
+                <label>⬇️ Stop Loss</label>
                 <input id="stop" type="number" inputmode="decimal" step="any">
             </div>
         </section>
 
-        <!-- Take Profit with Blue Icon -->
+        <!-- Take Profit -->
         <section class="card blue-icon">
-            <label><i class="fa-solid fa-bullseye"></i> Take Profit</label>
+            <label>🎯 Take Profit</label>
             <input id="takeprofit" type="number" inputmode="decimal" step="any">
         </section>
 
         <!-- Risk -->
         <section class="card risk-card">
             <div class="risk-top">
-                <span><i class="fa-solid fa-triangle-exclamation"></i> Risk per Trade</span>
+                <span>⚠️ Risk per Trade</span>
                 <div id="riskValue">5%</div>
             </div>
             <input id="riskSlider" type="range" min="0.1" max="10" step="0.1" value="5">
@@ -874,7 +1112,7 @@
         <section class="settings">
             <div class="card icon-card">
                 <div class="card-header" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                    <i style="font-size:18px;color:#1565ff;background:#eaf2ff;padding:6px;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" class="fa-solid fa-layer-group"></i>
+                    <span style="font-size:18px;color:#1565ff;background:#eaf2ff;padding:6px;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">📦</span>
                     <label style="margin-bottom:0;font-size:15px;font-weight:700;">Margin Mode</label>
                 </div>
                 <select id="marginMode">
@@ -884,7 +1122,7 @@
             </div>
             <div class="card icon-card">
                 <div class="card-header" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                    <i style="font-size:18px;color:#1565ff;background:#eaf2ff;padding:6px;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" class="fa-solid fa-coins"></i>
+                    <span style="font-size:18px;color:#1565ff;background:#eaf2ff;padding:6px;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🪙</span>
                     <label style="margin-bottom:0;font-size:15px;font-weight:700;">Fee</label>
                 </div>
                 <select id="fee">
@@ -898,7 +1136,7 @@
         <!-- Leverage -->
         <section class="card icon-card">
             <div class="card-header" style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-                <i style="font-size:18px;color:#1565ff;background:#eaf2ff;padding:6px;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;" class="fa-solid fa-right-left"></i>
+                <span style="font-size:18px;color:#1565ff;background:#eaf2ff;padding:6px;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🔁</span>
                 <label style="margin-bottom:0;font-size:15px;font-weight:700;">Leverage</label>
             </div>
             <select id="leverage">
@@ -911,7 +1149,7 @@
         <section class="card margin-card">
             <div class="result-line">
                 <span>
-                    <i class="fa-solid fa-coins"></i>
+                    <span style="font-size:20px;color:#1565ff;background:#eaf2ff;padding:6px;border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🪙</span>
                     Margin Required
                 </span>
                 <strong id="margin">0.00 USDT</strong>
@@ -920,120 +1158,171 @@
 
         <!-- Results -->
         <section class="results-grid">
-            <div class="result-card">
-                <small><i class="fa-solid fa-expand"></i> Position Size</small>
-                <h2 id="position">0.00</h2>
-            </div>
-            <div class="result-card red">
-                <small><i class="fa-solid fa-triangle-exclamation"></i> Risk</small>
-                <h2 id="riskAmount">0.00</h2>
-            </div>
-            <div class="result-card">
-                <small><i class="fa-solid fa-gift"></i> Reward</small>
-                <h2 id="reward">0.00</h2>
-            </div>
-            <div class="result-card">
-                <small><i class="fa-solid fa-scale-balanced"></i> R:R Ratio</small>
-                <h2 id="rr">0 : 0</h2>
-            </div>
-            <div class="result-card">
-                <small><i class="fa-solid fa-receipt"></i> Fee Impact</small>
-                <h2 id="feeCost">0.00</h2>
-            </div>
-            <div class="result-card">
-                <small><i class="fa-solid fa-skull"></i> Liquidation</small>
-                <h2 id="liq">--</h2>
-            </div>
-            <div class="result-card">
-                <small><i class="fa-solid fa-arrow-trend-up"></i> Breakeven</small>
-                <h2 id="breakeven">--</h2>
-            </div>
-            <div class="result-card" id="statusCard">
-                <small><i class="fa-solid fa-shield-halved"></i> Risk Status</small>
-                <h2 id="status">Safe</h2>
-            </div>
+            <div class="result-card"><small>📏 Position Size</small><h2 id="position">0.00</h2></div>
+            <div class="result-card red"><small>⚠️ Risk</small><h2 id="riskAmount">0.00</h2></div>
+            <div class="result-card"><small>🎁 Reward</small><h2 id="reward">0.00</h2></div>
+            <div class="result-card"><small>⚖️ R:R Ratio</small><h2 id="rr">0 : 0</h2></div>
+            <div class="result-card"><small>🧾 Fee Impact</small><h2 id="feeCost">0.00</h2></div>
+            <div class="result-card"><small>💀 Liquidation</small><h2 id="liq">--</h2></div>
+            <div class="result-card"><small>📈 Breakeven</small><h2 id="breakeven">--</h2></div>
+            <div class="result-card" id="statusCard"><small>🛡️ Risk Status</small><h2 id="status">Safe</h2></div>
         </section>
 
         <!-- Buttons -->
         <div class="buttons">
-            <button id="calculate" class="primary"><i class="fa-solid fa-calculator"></i> Calculate</button>
-            <button id="reset" class="secondary"><i class="fa-solid fa-rotate"></i> Reset</button>
-            <button id="copy" class="copy-btn"><i class="fa-regular fa-copy"></i> Copy</button>
-            <button id="saveToJournalBtn" class="success-btn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+            <button id="calculate" class="primary">🧮 Calculate</button>
+            <button id="reset" class="secondary">🔄 Reset</button>
+            <button id="copy" class="copy-btn">📋 Copy</button>
+            <button id="saveToJournalBtn" class="success-btn">💾 Save</button>
         </div>
-
     </div>
 
     <!-- ======================== -->
     <!-- JOURNAL SECTION -->
     <!-- ======================== -->
     <div id="journalSection" class="journal-section">
+        <!-- Stats Dashboard -->
+        <div class="stats-grid" id="journalStats">
+            <div class="journal-stat"><div class="stat-value" id="totalTrades">0</div><div class="stat-label">Total Trades</div></div>
+            <div class="journal-stat"><div class="stat-value" id="winRate">0%</div><div class="stat-label">Win Rate</div></div>
+            <div class="journal-stat"><div class="stat-value" id="totalPnL">0.00</div><div class="stat-label">Total P&L</div></div>
+            <div class="journal-stat"><div class="stat-value" id="wins">0</div><div class="stat-label">Wins</div></div>
+            <div class="journal-stat"><div class="stat-value" id="losses">0</div><div class="stat-label">Losses</div></div>
+            <div class="journal-stat"><div class="stat-value" id="avgRR">0.00</div><div class="stat-label">Avg R:R</div></div>
+            <div class="journal-stat"><div class="stat-value" id="profitFactor">0.00</div><div class="stat-label">Profit Factor</div></div>
+            <div class="journal-stat"><div class="stat-value" id="avgWin">0.00</div><div class="stat-label">Avg Win</div></div>
+            <div class="journal-stat"><div class="stat-value" id="avgLoss">0.00</div><div class="stat-label">Avg Loss</div></div>
+        </div>
 
-        <!-- Journal Stats -->
-        <div class="journal-stats" id="journalStats">
-            <div class="journal-stat">
-                <div class="stat-value" id="totalTrades">0</div>
-                <div class="stat-label">Total Trades</div>
+        <!-- Extended Stats Scroll -->
+        <div class="stats-scroll" id="extendedStats">
+            <div class="stat-mini"><div class="mini-value" id="largestWin">0.00</div><div class="mini-label">Largest Win</div></div>
+            <div class="stat-mini"><div class="mini-value" id="largestLoss">0.00</div><div class="mini-label">Largest Loss</div></div>
+            <div class="stat-mini"><div class="mini-value" id="winStreak">0</div><div class="mini-label">Win Streak</div></div>
+            <div class="stat-mini"><div class="mini-value" id="loseStreak">0</div><div class="mini-label">Lose Streak</div></div>
+            <div class="stat-mini"><div class="mini-value" id="bestPair">-</div><div class="mini-label">Best Pair</div></div>
+            <div class="stat-mini"><div class="mini-value" id="worstPair">-</div><div class="mini-label">Worst Pair</div></div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="card">
+            <div class="filter-bar">
+                <input type="text" id="searchInput" placeholder="🔍 Search pair..." style="flex:2;">
+                <select id="filterDirection"><option value="all">All</option><option value="Long">Long</option><option value="Short">Short</option></select>
+                <select id="filterResult"><option value="all">All</option><option value="win">Win</option><option value="loss">Loss</option></select>
             </div>
-            <div class="journal-stat">
-                <div class="stat-value" id="winRate">0%</div>
-                <div class="stat-label">Win Rate</div>
+            <div class="filter-bar">
+                <select id="filterStrategy"><option value="all">All Strategies</option></select>
+                <select id="filterTimeframe"><option value="all">All Timeframes</option></select>
+                <select id="filterMonth"><option value="all">All Months</option></select>
+                <select id="sortBy"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="profit">Highest Profit</option><option value="loss">Largest Loss</option></select>
             </div>
-            <div class="journal-stat">
-                <div class="stat-value" id="totalPnL">0.00</div>
-                <div class="stat-label">Total P&L (USDT)</div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="card">
+            <h3 style="margin-bottom:12px;font-size:16px;">📊 Analytics</h3>
+            <div class="two-column" style="gap:10px;">
+                <div class="chart-placeholder" id="chartEquity"><span>📈</span><span>Equity Curve</span></div>
+                <div class="chart-placeholder" id="chartPie"><span>📊</span><span>Win/Loss</span></div>
+                <div class="chart-placeholder" id="chartMonthly"><span>📊</span><span>Monthly P&L</span></div>
+                <div class="chart-placeholder" id="chartPairs"><span>🪙</span><span>By Pair</span></div>
             </div>
         </div>
 
         <!-- Add Entry Form -->
-        <div class="card">
-            <h3 style="margin-bottom:12px;font-size:17px;"><i class="fa-solid fa-plus-circle" style="color:#1565ff;"></i> Add Trade Entry</h3>
+        <div class="card" id="journalFormCard">
+            <h3 style="margin-bottom:12px;font-size:17px;">➕ Add Trade Entry</h3>
             <div class="journal-form">
-                <div class="form-row">
-                    <label>Pair / Asset</label>
-                    <input id="journalPair" type="text" placeholder="e.g., BTC/USDT" value="BTC/USDT">
-                </div>
                 <div class="form-row two-column">
-                    <div>
-                        <label>Entry Price</label>
-                        <input id="journalEntry" type="number" inputmode="decimal" step="any" placeholder="0.00">
-                    </div>
-                    <div>
-                        <label>Exit Price</label>
-                        <input id="journalExit" type="number" inputmode="decimal" step="any" placeholder="0.00">
+                    <div><label>Pair / Asset</label><input id="journalPair" type="text" placeholder="e.g., BTC/USDT" value="BTC/USDT"></div>
+                    <div><label>Exchange</label>
+                        <select id="journalExchange"><option value="Binance">Binance</option><option value="Bybit">Bybit</option><option value="OKX">OKX</option><option value="Kucoin">Kucoin</option><option value="Other">Other</option></select>
                     </div>
                 </div>
                 <div class="form-row two-column">
-                    <div>
-                        <label>Position Size (USDT)</label>
-                        <input id="journalSize" type="number" inputmode="decimal" step="any" placeholder="0.00">
+                    <div><label>Entry Price</label><input id="journalEntryPrice" type="number" inputmode="decimal" step="any" placeholder="0.00"></div>
+                    <div><label>Exit Price</label><input id="journalExitPrice" type="number" inputmode="decimal" step="any" placeholder="0.00"></div>
+                </div>
+                <div class="form-row two-column">
+                    <div><label>Position Size (USDT)</label><input id="journalSize" type="number" inputmode="decimal" step="any" placeholder="0.00"></div>
+                    <div><label>Direction</label><select id="journalDirection"><option value="Long">Long</option><option value="Short">Short</option></select></div>
+                </div>
+                <div class="form-row two-column">
+                    <div><label>Strategy</label><input id="journalStrategy" type="text" placeholder="e.g., Trend Following"></div>
+                    <div><label>Timeframe</label>
+                        <select id="journalTimeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m">15m</option><option value="30m">30m</option><option value="1h">1h</option><option value="4h">4h</option><option value="1d">1d</option><option value="1w">1w</option></select>
                     </div>
-                    <div>
-                        <label>Direction</label>
-                        <select id="journalDirection">
-                            <option value="Long">Long</option>
-                            <option value="Short">Short</option>
-                        </select>
-                    </div>
+                </div>
+                <div class="form-row two-column">
+                    <div><label>Leverage</label><input id="journalLeverage" type="number" placeholder="1" value="1"></div>
+                    <div><label>Trading Fee %</label><input id="journalTradingFee" type="number" step="0.01" placeholder="0.10" value="0.10"></div>
+                </div>
+                <div class="form-row two-column">
+                    <div><label>Confidence Level</label><select id="journalConfidence"><option value="Low">Low</option><option value="Medium" selected>Medium</option><option value="High">High</option></select></div>
+                    <div><label>Setup Quality</label><select id="journalSetupQuality"><option value="Poor">Poor</option><option value="Good" selected>Good</option><option value="Excellent">Excellent</option></select></div>
+                </div>
+                <div class="form-row two-column">
+                    <div><label>Emotion Before</label><select id="journalEmotionBefore"><option value="Calm">Calm</option><option value="Confident">Confident</option><option value="Anxious">Anxious</option><option value="Excited">Excited</option><option value="Fearful">Fearful</option><option value="Greedy">Greedy</option></select></div>
+                    <div><label>Emotion After</label><select id="journalEmotionAfter"><option value="Calm">Calm</option><option value="Confident">Confident</option><option value="Relieved">Relieved</option><option value="Frustrated">Frustrated</option><option value="Regretful">Regretful</option><option value="Satisfied">Satisfied</option></select></div>
                 </div>
                 <div class="form-row">
-                    <label>Notes (optional)</label>
-                    <textarea id="journalNotes" placeholder="Trade notes, strategy, etc."></textarea>
+                    <label>Trade Rating</label>
+                    <div class="star-rating" id="starRating">
+                        <span class="star" data-value="1">⭐</span>
+                        <span class="star" data-value="2">⭐</span>
+                        <span class="star" data-value="3">⭐</span>
+                        <span class="star" data-value="4">⭐</span>
+                        <span class="star" data-value="5">⭐</span>
+                    </div>
+                    <input type="hidden" id="journalRating" value="3">
                 </div>
+                <div class="form-row"><label>Tags (comma separated)</label><input id="journalTags" type="text" placeholder="e.g., breakout, reversal, momentum"></div>
+                <div class="form-row"><label>Entry Reason</label><textarea id="journalEntryReason" placeholder="Why did you enter this trade?"></textarea></div>
+                <div class="form-row"><label>Exit Reason</label><textarea id="journalExitReason" placeholder="Why did you exit this trade?"></textarea></div>
+                <div class="form-row"><label>Mistakes Made</label><textarea id="journalMistakes" placeholder="What went wrong?"></textarea></div>
+                <div class="form-row"><label>Lessons Learned</label><textarea id="journalLessons" placeholder="What did you learn?"></textarea></div>
+                <div class="form-row"><label>Notes</label><textarea id="journalNotes" placeholder="Additional notes..."></textarea></div>
                 <div class="form-actions">
-                    <button id="addJournalEntry" class="primary"><i class="fa-solid fa-plus"></i> Add Entry</button>
-                    <button id="clearJournal" class="danger-btn"><i class="fa-solid fa-trash"></i> Clear All</button>
+                    <button id="addJournalEntry" class="primary">➕ Add Entry</button>
+                    <button id="clearJournal" class="danger-btn">🗑️ Clear All</button>
                 </div>
             </div>
         </div>
 
         <!-- Journal Entries List -->
-        <div id="journalEntriesList">
-            <!-- Entries will be rendered here -->
+        <div id="journalEntriesList"></div>
+
+        <!-- Data Management -->
+        <div class="card">
+            <h3 style="margin-bottom:12px;font-size:16px;">💾 Data Management</h3>
+            <div class="buttons" style="margin-bottom:0;">
+                <button onclick="window.exportCSV()" class="secondary" style="flex:1;">📄 CSV</button>
+                <button onclick="window.exportJSON()" class="secondary" style="flex:1;">📄 JSON</button>
+                <button onclick="window.importJSON()" class="secondary" style="flex:1;">📤 Import</button>
+                <button onclick="window.backupLocalStorage()" class="secondary" style="flex:1;">💾 Backup</button>
+                <button onclick="window.restoreBackup()" class="secondary" style="flex:1;">📂 Restore</button>
+            </div>
         </div>
 
-    </div>
+        <!-- Smart Insights -->
+        <div id="insightsContainer"></div>
 
+        <!-- Floating Add Button -->
+        <button class="floating-add" id="floatingAddBtn">➕</button>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+        <h2 id="confirmTitle">Confirm Action</h2>
+        <p id="confirmMessage">Are you sure?</p>
+        <div class="modal-actions">
+            <button id="confirmCancel" class="secondary">Cancel</button>
+            <button id="confirmOk" class="danger-btn">Delete</button>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -1059,6 +1348,19 @@
             calculatorSection.classList.add('hidden');
             journalSection.classList.add('active');
             renderJournal();
+        });
+
+        // ===============================
+        // DARK MODE
+        // ===============================
+        const darkToggle = document.getElementById('darkModeToggle');
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        if (darkMode) document.body.classList.add('dark-mode');
+        darkToggle.addEventListener('click', () => {
+            darkMode = !darkMode;
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', darkMode);
+            darkToggle.textContent = darkMode ? '☀️' : '🌙';
         });
 
         // ===============================
@@ -1094,9 +1396,6 @@
         const shortBtn = document.getElementById("shortBtn");
         let direction = "long";
 
-        // ===============================
-        // DIRECTION TOGGLE
-        // ===============================
         function setDirection(dir) {
             direction = dir;
             if (dir === 'long') {
@@ -1111,25 +1410,16 @@
         longBtn.addEventListener('click', () => setDirection('long'));
         shortBtn.addEventListener('click', () => setDirection('short'));
 
-        // ===============================
-        // RISK SLIDER
-        // ===============================
         slider.addEventListener("input", () => {
             riskValue.textContent = Number(slider.value).toFixed(1) + "%";
             calculate();
         });
 
-        // ===============================
-        // AUTO CALCULATE
-        // ===============================
         [balance, entry, stop, takeprofit, leverage, fee, marginMode].forEach(el => {
             el.addEventListener("input", calculate);
             el.addEventListener("change", calculate);
         });
 
-        // ===============================
-        // CORE CALCULATE
-        // ===============================
         function calculate() {
             const bal = parseFloat(balance.value);
             const ep = parseFloat(entry.value);
@@ -1221,9 +1511,6 @@
             } catch (e) { /* ignore */ }
         }
 
-        // ===============================
-        // COPY RESULTS
-        // ===============================
         copyBtn.onclick = () => {
             const text =
                 `Position Size: ${position.textContent}\n` +
@@ -1240,9 +1527,6 @@
             });
         };
 
-        // ===============================
-        // SAVE TO JOURNAL
-        // ===============================
         saveToJournalBtn.onclick = () => {
             const entryPrice = parseFloat(entry.value);
             const stopPrice = parseFloat(stop.value);
@@ -1261,6 +1545,7 @@
             const journalEntry = {
                 id: Date.now(),
                 pair: "BTC/USDT",
+                exchange: "Binance",
                 entry: entryPrice,
                 exit: takeProfit || entryPrice * 1.01,
                 size: posSize,
@@ -1269,13 +1554,45 @@
                 reward: rewardAmt,
                 rr: rrRatio,
                 balance: bal,
+                strategy: "Trend Following",
+                timeframe: "1h",
+                leverage: parseFloat(leverage.value.replace("x", "")) || 1,
+                tradingFee: 0.10,
+                confidence: "Medium",
+                setupQuality: "Good",
+                emotionBefore: "Calm",
+                emotionAfter: "Calm",
+                rating: 3,
+                tags: "",
+                entryReason: "",
+                exitReason: "",
+                mistakes: "",
+                lessons: "",
                 notes: `Entry: ${entryPrice}, Stop: ${stopPrice}, TP: ${takeProfit || 'N/A'}`,
-                date: new Date().toLocaleString()
+                date: new Date().toLocaleString(),
+                timestamp: Date.now(),
+                favorite: false
             };
 
             saveJournalEntry(journalEntry);
             alert("Trade saved to journal!");
         };
+
+        // ===============================
+        // STAR RATING
+        // ===============================
+        let selectedRating = 3;
+        document.querySelectorAll('.star').forEach(star => {
+            star.addEventListener('click', function() {
+                selectedRating = parseInt(this.dataset.value);
+                document.querySelectorAll('.star').forEach(s => {
+                    s.style.opacity = parseInt(s.dataset.value) <= selectedRating ? '1' : '0.3';
+                });
+                document.getElementById('journalRating').value = selectedRating;
+            });
+            if (parseInt(star.dataset.value) <= 3) star.style.opacity = '1';
+            else star.style.opacity = '0.3';
+        });
 
         // ===============================
         // JOURNAL FUNCTIONS
@@ -1292,6 +1609,7 @@
             const entries = getJournalEntries();
             entries.push(entry);
             localStorage.setItem('tradingJournal', JSON.stringify(entries));
+            renderJournal();
         }
 
         function deleteJournalEntry(id) {
@@ -1301,31 +1619,266 @@
             renderJournal();
         }
 
-        function clearAllJournal() {
-            if (confirm("Delete all journal entries?")) {
-                localStorage.removeItem('tradingJournal');
+        function deleteAllJournal() {
+            localStorage.removeItem('tradingJournal');
+            renderJournal();
+        }
+
+        function toggleFavorite(id) {
+            let entries = getJournalEntries();
+            const entry = entries.find(e => e.id === id);
+            if (entry) {
+                entry.favorite = !entry.favorite;
+                localStorage.setItem('tradingJournal', JSON.stringify(entries));
                 renderJournal();
             }
         }
 
+        function duplicateEntry(id) {
+            let entries = getJournalEntries();
+            const original = entries.find(e => e.id === id);
+            if (original) {
+                const copy = { ...original, id: Date.now(), date: new Date().toLocaleString(), timestamp: Date.now() };
+                entries.push(copy);
+                localStorage.setItem('tradingJournal', JSON.stringify(entries));
+                renderJournal();
+            }
+        }
+
+        function editEntry(id) {
+            const entries = getJournalEntries();
+            const entry = entries.find(e => e.id === id);
+            if (entry) {
+                document.getElementById('journalPair').value = entry.pair || 'BTC/USDT';
+                document.getElementById('journalExchange').value = entry.exchange || 'Binance';
+                document.getElementById('journalEntryPrice').value = entry.entry || '';
+                document.getElementById('journalExitPrice').value = entry.exit || '';
+                document.getElementById('journalSize').value = entry.size || '';
+                document.getElementById('journalDirection').value = entry.direction || 'Long';
+                document.getElementById('journalStrategy').value = entry.strategy || '';
+                document.getElementById('journalTimeframe').value = entry.timeframe || '1h';
+                document.getElementById('journalLeverage').value = entry.leverage || 1;
+                document.getElementById('journalTradingFee').value = entry.tradingFee || 0.10;
+                document.getElementById('journalConfidence').value = entry.confidence || 'Medium';
+                document.getElementById('journalSetupQuality').value = entry.setupQuality || 'Good';
+                document.getElementById('journalEmotionBefore').value = entry.emotionBefore || 'Calm';
+                document.getElementById('journalEmotionAfter').value = entry.emotionAfter || 'Calm';
+                document.getElementById('journalTags').value = entry.tags || '';
+                document.getElementById('journalEntryReason').value = entry.entryReason || '';
+                document.getElementById('journalExitReason').value = entry.exitReason || '';
+                document.getElementById('journalMistakes').value = entry.mistakes || '';
+                document.getElementById('journalLessons').value = entry.lessons || '';
+                document.getElementById('journalNotes').value = entry.notes || '';
+                
+                const rating = entry.rating || 3;
+                document.querySelectorAll('.star').forEach(s => {
+                    s.style.opacity = parseInt(s.dataset.value) <= rating ? '1' : '0.3';
+                });
+                document.getElementById('journalRating').value = rating;
+                selectedRating = rating;
+
+                deleteJournalEntry(id);
+                document.getElementById('journalFormCard').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function clearAllJournal() {
+            showConfirm('Delete All Trades?', 'This will permanently delete all your journal entries. This action cannot be undone.', () => {
+                deleteAllJournal();
+            });
+        }
+
+        // ===============================
+        // CONFIRMATION MODAL
+        // ===============================
+        let confirmCallback = null;
+        function showConfirm(title, message, callback) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            document.getElementById('confirmModal').classList.add('show');
+            confirmCallback = callback;
+        }
+        document.getElementById('confirmCancel').addEventListener('click', () => {
+            document.getElementById('confirmModal').classList.remove('show');
+        });
+        document.getElementById('confirmOk').addEventListener('click', () => {
+            document.getElementById('confirmModal').classList.remove('show');
+            if (confirmCallback) confirmCallback();
+            confirmCallback = null;
+        });
+
+        // ===============================
+        // EXPORT / IMPORT
+        // ===============================
+        function exportCSV() {
+            const entries = getJournalEntries();
+            if (entries.length === 0) { alert('No entries to export.'); return; }
+            const headers = ['Pair','Direction','Entry','Exit','Size','Risk','Reward','RR','P&L','Balance','Date'];
+            const rows = entries.map(e => [
+                e.pair, e.direction, e.entry.toFixed(4), e.exit.toFixed(4), e.size.toFixed(2),
+                e.risk.toFixed(2), e.reward.toFixed(2), e.rr,
+                ((e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry)).toFixed(2),
+                e.balance.toFixed(2), e.date
+            ]);
+            const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csv], {type: 'text/csv'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `journal_${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportJSON() {
+            const entries = getJournalEntries();
+            if (entries.length === 0) { alert('No entries to export.'); return; }
+            const blob = new Blob([JSON.stringify(entries, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `journal_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importJSON() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (Array.isArray(data)) {
+                            const entries = getJournalEntries();
+                            data.forEach(e => entries.push(e));
+                            localStorage.setItem('tradingJournal', JSON.stringify(entries));
+                            renderJournal();
+                            alert(`Imported ${data.length} entries!`);
+                        } else {
+                            alert('Invalid JSON format. Expected an array of entries.');
+                        }
+                    } catch (err) {
+                        alert('Error parsing JSON: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function backupLocalStorage() {
+            const data = {
+                journal: getJournalEntries(),
+                balance: balance.value,
+                risk: slider.value,
+                leverage: leverage.value,
+                marginMode: marginMode.value,
+                fee: fee.value,
+                timestamp: Date.now()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function restoreBackup() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data.journal) {
+                            localStorage.setItem('tradingJournal', JSON.stringify(data.journal));
+                            if (data.balance) balance.value = data.balance;
+                            if (data.risk) { slider.value = data.risk; riskValue.textContent = data.risk + '%'; }
+                            if (data.leverage) leverage.value = data.leverage;
+                            if (data.marginMode) marginMode.value = data.marginMode;
+                            if (data.fee) fee.value = data.fee;
+                            renderJournal();
+                            calculate();
+                            alert('Backup restored successfully!');
+                        } else {
+                            alert('Invalid backup file.');
+                        }
+                    } catch (err) {
+                        alert('Error restoring backup: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // ===============================
+        // CALCULATE STATS
+        // ===============================
         function calculateJournalStats(entries) {
             const total = entries.length;
             if (total === 0) {
-                return { total: 0, winRate: 0, totalPnL: 0 };
+                return { total: 0, wins: 0, losses: 0, winRate: 0, totalPnL: 0, avgRR: 0, profitFactor: 0, avgWin: 0, avgLoss: 0,
+                    largestWin: 0, largestLoss: 0, winStreak: 0, loseStreak: 0, bestPair: '-', worstPair: '-' };
             }
 
-            let wins = 0;
-            let totalPnL = 0;
+            let wins = 0, losses = 0, totalPnL = 0, totalRR = 0, totalWin = 0, totalLoss = 0;
+            let largestWin = 0, largestLoss = 0;
+            let currentWinStreak = 0, maxWinStreak = 0, currentLoseStreak = 0, maxLoseStreak = 0;
+            let pairPerformance = {};
+
             entries.forEach(e => {
                 const pnl = (e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry);
                 totalPnL += pnl;
-                if (pnl > 0) wins++;
+                totalRR += parseFloat(e.rr) || 0;
+                if (pnl > 0) {
+                    wins++;
+                    totalWin += pnl;
+                    if (pnl > largestWin) largestWin = pnl;
+                    currentWinStreak++;
+                    currentLoseStreak = 0;
+                    if (currentWinStreak > maxWinStreak) maxWinStreak = currentWinStreak;
+                } else {
+                    losses++;
+                    totalLoss += Math.abs(pnl);
+                    if (Math.abs(pnl) > largestLoss) largestLoss = Math.abs(pnl);
+                    currentLoseStreak++;
+                    currentWinStreak = 0;
+                    if (currentLoseStreak > maxLoseStreak) maxLoseStreak = currentLoseStreak;
+                }
+                if (e.pair) {
+                    if (!pairPerformance[e.pair]) pairPerformance[e.pair] = 0;
+                    pairPerformance[e.pair] += pnl;
+                }
             });
 
+            const winRate = total > 0 ? (wins / total) * 100 : 0;
+            const avgRR = total > 0 ? totalRR / total : 0;
+            const profitFactor = totalLoss > 0 ? totalWin / totalLoss : (totalWin > 0 ? totalWin : 0);
+            const avgWin = wins > 0 ? totalWin / wins : 0;
+            const avgLoss = losses > 0 ? totalLoss / losses : 0;
+
+            let bestPair = '-', worstPair = '-', bestVal = -Infinity, worstVal = Infinity;
+            for (const [pair, pnl] of Object.entries(pairPerformance)) {
+                if (pnl > bestVal) { bestVal = pnl; bestPair = pair; }
+                if (pnl < worstVal) { worstVal = pnl; worstPair = pair; }
+            }
+
             return {
-                total,
-                winRate: (wins / total) * 100,
-                totalPnL
+                total, wins, losses, winRate, totalPnL, avgRR, profitFactor, avgWin, avgLoss,
+                largestWin, largestLoss, winStreak: maxWinStreak, loseStreak: maxLoseStreak,
+                bestPair, worstPair
             };
         }
 
@@ -1337,17 +1890,34 @@
             const listContainer = document.getElementById('journalEntriesList');
             const stats = calculateJournalStats(entries);
 
-            // Update stats
             document.getElementById('totalTrades').textContent = stats.total;
             document.getElementById('winRate').textContent = stats.total > 0 ? stats.winRate.toFixed(1) + '%' : '0%';
             const pnlEl = document.getElementById('totalPnL');
             pnlEl.textContent = stats.totalPnL.toFixed(2);
             pnlEl.className = 'stat-value' + (stats.totalPnL > 0 ? ' positive' : stats.totalPnL < 0 ? ' negative' : '');
+            document.getElementById('wins').textContent = stats.wins;
+            document.getElementById('losses').textContent = stats.losses;
+            document.getElementById('avgRR').textContent = stats.avgRR.toFixed(2);
+            document.getElementById('profitFactor').textContent = stats.profitFactor.toFixed(2);
+            document.getElementById('avgWin').textContent = stats.avgWin.toFixed(2);
+            document.getElementById('avgLoss').textContent = stats.avgLoss.toFixed(2);
 
-            if (entries.length === 0) {
+            document.getElementById('largestWin').textContent = stats.largestWin.toFixed(2);
+            const lLoss = document.getElementById('largestLoss');
+            lLoss.textContent = stats.largestLoss.toFixed(2);
+            lLoss.className = 'mini-value' + (stats.largestLoss > 0 ? ' negative' : '');
+            document.getElementById('winStreak').textContent = stats.winStreak;
+            document.getElementById('loseStreak').textContent = stats.loseStreak;
+            document.getElementById('bestPair').textContent = stats.bestPair;
+            document.getElementById('worstPair').textContent = stats.worstPair;
+
+            updateFilterOptions(entries);
+            const filtered = filterEntries(entries);
+
+            if (filtered.length === 0) {
                 listContainer.innerHTML = `
                     <div class="empty-journal">
-                        <i class="fa-regular fa-book"></i>
+                        <div style="font-size:48px;color:#dfe8ff;margin-bottom:12px;">📖</div>
                         <p>No trades recorded yet.</p>
                         <p style="font-size:13px;margin-top:8px;">Calculate a trade and click "Save" to add it.</p>
                     </div>
@@ -1356,69 +1926,365 @@
             }
 
             let html = '';
-            // Show newest first
-            const sorted = [...entries].reverse();
-            sorted.forEach(entry => {
+            filtered.forEach(entry => {
                 const pnl = (entry.exit - entry.entry) * (entry.direction === 'Long' ? 1 : -1) * (entry.size / entry.entry);
-                const pnlColor = pnl > 0 ? '#22a65e' : pnl < 0 ? '#ff3b4a' : '#708090';
+                const pnlColor = pnl > 0 ? 'positive' : pnl < 0 ? 'negative' : '';
                 const pnlSymbol = pnl > 0 ? '+' : '';
+                const isWin = pnl > 0;
+                const isFavorite = entry.favorite || false;
 
                 html += `
-                    <div class="journal-entry">
+                    <div class="journal-entry" id="entry-${entry.id}">
                         <div class="entry-header">
-                            <span class="entry-date"><i class="fa-regular fa-clock"></i> ${entry.date}</span>
-                            <div class="entry-actions">
-                                <button class="delete-entry" onclick="deleteJournalEntry(${entry.id})">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
+                            <span class="entry-date">🕐 ${entry.date}</span>
+                            <div class="entry-badges">
+                                <span class="badge ${isWin ? 'badge-win' : 'badge-loss'}">${isWin ? '✅ Win' : '❌ Loss'}</span>
+                                <span class="badge ${entry.direction === 'Long' ? 'badge-long' : 'badge-short'}">${entry.direction}</span>
+                                <span class="badge badge-pair">${entry.pair || 'BTC/USDT'}</span>
+                                ${entry.rating ? `<span class="badge badge-rating">${'⭐'.repeat(entry.rating)}</span>` : ''}
+                                ${isFavorite ? '<span class="badge" style="background:#fff3e0;color:#f9a825;">⭐ Favorite</span>' : ''}
                             </div>
                         </div>
                         <div class="entry-details">
-                            <span><span class="label">Pair:</span> ${entry.pair}</span>
-                            <span><span class="label">Direction:</span> ${entry.direction}</span>
                             <span><span class="label">Entry:</span> ${entry.entry.toFixed(4)}</span>
                             <span><span class="label">Exit:</span> ${entry.exit.toFixed(4)}</span>
                             <span><span class="label">Size:</span> ${entry.size.toFixed(2)} USDT</span>
-                            <span><span class="label">P&L:</span> <span style="color:${pnlColor};font-weight:700;">${pnlSymbol}${pnl.toFixed(2)} USDT</span></span>
-                            <span><span class="label">Risk:</span> ${entry.risk.toFixed(2)} USDT</span>
-                            <span><span class="label">Reward:</span> ${entry.reward.toFixed(2)} USDT</span>
+                            <span><span class="label">Risk:</span> ${entry.risk.toFixed(2)}</span>
+                            <span><span class="label">Reward:</span> ${entry.reward.toFixed(2)}</span>
                             <span><span class="label">R:R:</span> ${entry.rr}</span>
-                            <span><span class="label">Balance:</span> ${entry.balance.toFixed(2)} USDT</span>
+                            <span><span class="label">Balance:</span> ${entry.balance.toFixed(2)}</span>
+                            ${entry.strategy ? `<span><span class="label">Strategy:</span> ${entry.strategy}</span>` : ''}
+                            ${entry.timeframe ? `<span><span class="label">Timeframe:</span> ${entry.timeframe}</span>` : ''}
+                            <span class="entry-pnl ${pnlColor}">${pnlSymbol}${pnl.toFixed(2)} USDT</span>
                         </div>
-                        ${entry.notes ? `<div class="entry-notes"><i class="fa-regular fa-note-sticky"></i> ${entry.notes}</div>` : ''}
+                        ${entry.notes ? `<div class="entry-notes">📝 ${entry.notes}</div>` : ''}
+                        <div class="entry-actions">
+                            <button class="edit-btn" onclick="window.editEntry(${entry.id})">✏️ Edit</button>
+                            <button class="delete-btn" onclick="window.deleteJournalEntry(${entry.id})">🗑️ Delete</button>
+                            <button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="window.toggleFavorite(${entry.id})">⭐</button>
+                            <button onclick="window.duplicateEntry(${entry.id})">📋 Duplicate</button>
+                            <button onclick="toggleExpand(${entry.id})">🔽 Details</button>
+                        </div>
+                        <div class="entry-expandable" id="expand-${entry.id}">
+                            ${entry.exchange ? `<div><span class="label">Exchange:</span> ${entry.exchange}</div>` : ''}
+                            ${entry.leverage ? `<div><span class="label">Leverage:</span> ${entry.leverage}x</div>` : ''}
+                            ${entry.tradingFee ? `<div><span class="label">Trading Fee:</span> ${entry.tradingFee}%</div>` : ''}
+                            ${entry.confidence ? `<div><span class="label">Confidence:</span> ${entry.confidence}</div>` : ''}
+                            ${entry.setupQuality ? `<div><span class="label">Setup:</span> ${entry.setupQuality}</div>` : ''}
+                            ${entry.emotionBefore ? `<div><span class="label">Emotion Before:</span> ${entry.emotionBefore}</div>` : ''}
+                            ${entry.emotionAfter ? `<div><span class="label">Emotion After:</span> ${entry.emotionAfter}</div>` : ''}
+                            ${entry.tags ? `<div><span class="label">Tags:</span> ${entry.tags}</div>` : ''}
+                            ${entry.entryReason ? `<div><span class="label">Entry Reason:</span> ${entry.entryReason}</div>` : ''}
+                            ${entry.exitReason ? `<div><span class="label">Exit Reason:</span> ${entry.exitReason}</div>` : ''}
+                            ${entry.mistakes ? `<div><span class="label">Mistakes:</span> ${entry.mistakes}</div>` : ''}
+                            ${entry.lessons ? `<div><span class="label">Lessons:</span> ${entry.lessons}</div>` : ''}
+                        </div>
                     </div>
                 `;
             });
 
             listContainer.innerHTML = html;
+            updateCharts(entries);
+            updateInsights(entries);
         }
 
-        // Make delete function global for onclick
+        function toggleExpand(id) {
+            const entry = document.getElementById(`entry-${id}`);
+            if (entry) {
+                entry.classList.toggle('expanded');
+                const icon = entry.querySelector('.entry-actions .fa-chevron-down');
+                if (icon) {
+                    icon.style.transform = entry.classList.contains('expanded') ? 'rotate(180deg)' : 'rotate(0deg)';
+                }
+            }
+        }
+
+        // ===============================
+        // FILTER ENTRIES
+        // ===============================
+        function filterEntries(entries) {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const direction = document.getElementById('filterDirection').value;
+            const result = document.getElementById('filterResult').value;
+            const strategy = document.getElementById('filterStrategy').value;
+            const timeframe = document.getElementById('filterTimeframe').value;
+            const month = document.getElementById('filterMonth').value;
+            const sort = document.getElementById('sortBy').value;
+
+            let filtered = entries.filter(e => {
+                if (search && !e.pair.toLowerCase().includes(search)) return false;
+                if (direction !== 'all' && e.direction !== direction) return false;
+                if (result === 'win') {
+                    const pnl = (e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry);
+                    if (pnl <= 0) return false;
+                } else if (result === 'loss') {
+                    const pnl = (e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry);
+                    if (pnl >= 0) return false;
+                }
+                if (strategy !== 'all' && e.strategy !== strategy) return false;
+                if (timeframe !== 'all' && e.timeframe !== timeframe) return false;
+                if (month !== 'all') {
+                    const date = new Date(e.date);
+                    const monthName = date.toLocaleString('default', { month: 'long' });
+                    if (monthName !== month) return false;
+                }
+                return true;
+            });
+
+            switch(sort) {
+                case 'newest': filtered.sort((a,b) => b.timestamp - a.timestamp); break;
+                case 'oldest': filtered.sort((a,b) => a.timestamp - b.timestamp); break;
+                case 'profit': filtered.sort((a,b) => {
+                    const pnlA = (a.exit - a.entry) * (a.direction === 'Long' ? 1 : -1) * (a.size / a.entry);
+                    const pnlB = (b.exit - b.entry) * (b.direction === 'Long' ? 1 : -1) * (b.size / b.entry);
+                    return pnlB - pnlA;
+                }); break;
+                case 'loss': filtered.sort((a,b) => {
+                    const pnlA = (a.exit - a.entry) * (a.direction === 'Long' ? 1 : -1) * (a.size / a.entry);
+                    const pnlB = (b.exit - b.entry) * (b.direction === 'Long' ? 1 : -1) * (b.size / b.entry);
+                    return pnlA - pnlB;
+                }); break;
+                default: filtered.sort((a,b) => b.timestamp - a.timestamp);
+            }
+            return filtered;
+        }
+
+        function updateFilterOptions(entries) {
+            const strategies = new Set();
+            const timeframes = new Set();
+            const months = new Set();
+            entries.forEach(e => {
+                if (e.strategy) strategies.add(e.strategy);
+                if (e.timeframe) timeframes.add(e.timeframe);
+                const date = new Date(e.date);
+                months.add(date.toLocaleString('default', { month: 'long' }));
+            });
+
+            ['filterStrategy', 'filterTimeframe', 'filterMonth'].forEach(id => {
+                const sel = document.getElementById(id);
+                const current = sel.value;
+                const options = id === 'filterStrategy' ? strategies : id === 'filterTimeframe' ? timeframes : months;
+                const allLabel = id === 'filterStrategy' ? 'All Strategies' : id === 'filterTimeframe' ? 'All Timeframes' : 'All Months';
+                sel.innerHTML = `<option value="all">${allLabel}</option>`;
+                options.forEach(opt => {
+                    sel.innerHTML += `<option value="${opt}">${opt}</option>`;
+                });
+                sel.value = current;
+            });
+        }
+
+        // ===============================
+        // CHARTS (Simplified)
+        // ===============================
+        function updateCharts(entries) {
+            const equityChart = document.getElementById('chartEquity');
+            if (entries.length > 0) {
+                let balance = 1000;
+                let equityData = [balance];
+                entries.forEach(e => {
+                    const pnl = (e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry);
+                    balance += pnl;
+                    equityData.push(balance);
+                });
+                const maxVal = Math.max(...equityData);
+                const minVal = Math.min(...equityData);
+                const range = maxVal - minVal || 1;
+                const bars = equityData.map((v, i) => {
+                    const height = ((v - minVal) / range) * 60 + 10;
+                    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:80px;justify-content:flex-end;">
+                        <div style="width:100%;height:${height}px;background:${v > 0 ? '#22a65e' : '#ff3b4a'};border-radius:4px 4px 0 0;min-height:4px;"></div>
+                        <span style="font-size:8px;color:#708090;margin-top:2px;">${i+1}</span>
+                    </div>`;
+                });
+                equityChart.innerHTML = `
+                    <span style="font-weight:600;margin-bottom:6px;">📈 Equity Curve</span>
+                    <div style="display:flex;width:100%;gap:2px;height:100px;align-items:flex-end;padding:4px 0;">
+                        ${bars.join('')}
+                    </div>
+                    <div style="display:flex;justify-content:space-between;width:100%;font-size:10px;color:#708090;margin-top:4px;">
+                        <span>${minVal.toFixed(0)}</span>
+                        <span>${maxVal.toFixed(0)}</span>
+                    </div>
+                `;
+            } else {
+                equityChart.innerHTML = `<span>📈</span><span>No data yet</span>`;
+            }
+
+            const pieChart = document.getElementById('chartPie');
+            const wins = entries.filter(e => {
+                const pnl = (e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry);
+                return pnl > 0;
+            }).length;
+            const losses = entries.length - wins;
+            const total = entries.length || 1;
+            const winPct = (wins / total) * 100;
+            const lossPct = (losses / total) * 100;
+            const winDeg = (winPct / 100) * 360;
+            const lossDeg = (lossPct / 100) * 360;
+            pieChart.innerHTML = `
+                <span style="font-weight:600;margin-bottom:6px;">📊 Win vs Loss</span>
+                <div style="position:relative;width:100px;height:100px;margin:4px auto;">
+                    <svg viewBox="0 0 100 100" style="width:100px;height:100px;transform:rotate(-90deg);">
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#22a65e" stroke-width="20" stroke-dasharray="${winDeg} ${360 - winDeg}" stroke-dashoffset="0"/>
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#ff3b4a" stroke-width="20" stroke-dasharray="${lossDeg} ${360 - lossDeg}" stroke-dashoffset="${-winDeg}"/>
+                    </svg>
+                    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;">
+                        <span style="font-size:18px;font-weight:700;color:#1d3557;">${wins}</span>
+                        <span style="font-size:12px;color:#708090;display:block;">/${losses}</span>
+                    </div>
+                </div>
+                <div style="display:flex;gap:16px;font-size:12px;margin-top:4px;">
+                    <span><span style="color:#22a65e;">●</span> Win ${winPct.toFixed(0)}%</span>
+                    <span><span style="color:#ff3b4a;">●</span> Loss ${lossPct.toFixed(0)}%</span>
+                </div>
+            `;
+
+            const monthChart = document.getElementById('chartMonthly');
+            if (entries.length > 0) {
+                const monthly = {};
+                entries.forEach(e => {
+                    const date = new Date(e.date);
+                    const key = date.toLocaleString('default', { month: 'short' });
+                    const pnl = (e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry);
+                    monthly[key] = (monthly[key] || 0) + pnl;
+                });
+                const keys = Object.keys(monthly);
+                const vals = Object.values(monthly);
+                const maxVal = Math.max(...vals.map(Math.abs)) || 1;
+                const bars = keys.map((k, i) => {
+                    const height = (Math.abs(vals[i]) / maxVal) * 60 + 5;
+                    const color = vals[i] > 0 ? '#22a65e' : '#ff3b4a';
+                    return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;height:80px;justify-content:flex-end;">
+                        <div style="width:100%;height:${height}px;background:${color};border-radius:4px 4px 0 0;min-height:4px;"></div>
+                        <span style="font-size:9px;color:#708090;margin-top:2px;">${k}</span>
+                    </div>`;
+                });
+                monthChart.innerHTML = `
+                    <span style="font-weight:600;margin-bottom:6px;">📊 Monthly P&L</span>
+                    <div style="display:flex;width:100%;gap:2px;height:100px;align-items:flex-end;padding:4px 0;">
+                        ${bars.join('')}
+                    </div>
+                `;
+            } else {
+                monthChart.innerHTML = `<span>📊</span><span>No data</span>`;
+            }
+
+            const pairChart = document.getElementById('chartPairs');
+            if (entries.length > 0) {
+                const pairs = {};
+                entries.forEach(e => {
+                    if (e.pair) {
+                        const pnl = (e.exit - e.entry) * (e.direction === 'Long' ? 1 : -1) * (e.size / e.entry);
+                        pairs[e.pair] = (pairs[e.pair] || 0) + pnl;
+                    }
+                });
+                const sorted = Object.entries(pairs).sort((a,b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0,5);
+                const maxVal = Math.max(...sorted.map(([_,v]) => Math.abs(v))) || 1;
+                const bars = sorted.map(([pair, pnl]) => {
+                    const width = (Math.abs(pnl) / maxVal) * 70 + 10;
+                    const color = pnl > 0 ? '#22a65e' : '#ff3b4a';
+                    return `<div style="display:flex;align-items:center;gap:8px;width:100%;margin:2px 0;">
+                        <span style="font-size:11px;font-weight:600;min-width:40px;color:#708090;">${pair}</span>
+                        <div style="flex:1;height:16px;background:#eef4ff;border-radius:8px;overflow:hidden;">
+                            <div style="width:${Math.min(width, 100)}%;height:100%;background:${color};border-radius:8px;transition:width 0.5s;"></div>
+                        </div>
+                        <span style="font-size:11px;font-weight:700;color:${color};min-width:50px;text-align:right;">${pnl > 0 ? '+' : ''}${pnl.toFixed(2)}</span>
+                    </div>`;
+                });
+                pairChart.innerHTML = `
+                    <span style="font-weight:600;margin-bottom:6px;">🪙 Performance by Pair</span>
+                    <div style="width:100%;padding:4px 0;">
+                        ${bars.join('')}
+                    </div>
+                `;
+            } else {
+                pairChart.innerHTML = `<span>🪙</span><span>No data</span>`;
+            }
+        }
+
+        // ===============================
+        // INSIGHTS
+        // ===============================
+        function updateInsights(entries) {
+            const container = document.getElementById('insightsContainer');
+            if (entries.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            const stats = calculateJournalStats(entries);
+            let insights = [];
+            if (stats.bestPair && stats.bestPair !== '-') insights.push(`🏆 Best pair: ${stats.bestPair} (${stats.totalPnL > 0 ? '+' : ''}${stats.totalPnL.toFixed(2)})`);
+            if (stats.worstPair && stats.worstPair !== '-') insights.push(`📉 Worst pair: ${stats.worstPair}`);
+            if (stats.winRate > 50) insights.push(`📈 Win rate: ${stats.winRate.toFixed(1)}% (Good!)`);
+            else insights.push(`📊 Win rate: ${stats.winRate.toFixed(1)}% (Needs improvement)`);
+            if (stats.profitFactor > 1.5) insights.push(`💪 Profit factor: ${stats.profitFactor.toFixed(2)} (Excellent!)`);
+            else if (stats.profitFactor > 1) insights.push(`✅ Profit factor: ${stats.profitFactor.toFixed(2)} (Positive)`);
+            else insights.push(`⚠️ Profit factor: ${stats.profitFactor.toFixed(2)} (Negative)`);
+            if (stats.winStreak > 3) insights.push(`🔥 Current win streak: ${stats.winStreak}`);
+            if (stats.loseStreak > 3) insights.push(`⚠️ Losing streak: ${stats.loseStreak} - Review your strategy!`);
+
+            container.innerHTML = `
+                <div class="card">
+                    <h3 style="margin-bottom:8px;font-size:16px;">💡 Smart Insights</h3>
+                    ${insights.map(i => `<p style="font-size:14px;padding:4px 0;border-bottom:1px solid #f0f0f0;">${i}</p>`).join('')}
+                </div>
+            `;
+        }
+
+        // ===============================
+        // MAKE FUNCTIONS GLOBAL
+        // ===============================
         window.deleteJournalEntry = deleteJournalEntry;
+        window.toggleFavorite = toggleFavorite;
+        window.duplicateEntry = duplicateEntry;
+        window.editEntry = editEntry;
+        window.toggleExpand = toggleExpand;
+        window.exportCSV = exportCSV;
+        window.exportJSON = exportJSON;
+        window.importJSON = importJSON;
+        window.backupLocalStorage = backupLocalStorage;
+        window.restoreBackup = restoreBackup;
 
         // ===============================
         // JOURNAL FORM HANDLERS
         // ===============================
         document.getElementById('addJournalEntry').addEventListener('click', () => {
             const pair = document.getElementById('journalPair').value || 'BTC/USDT';
-            const entryPrice = parseFloat(document.getElementById('journalEntry').value);
-            const exitPrice = parseFloat(document.getElementById('journalExit').value);
+            const exchange = document.getElementById('journalExchange').value;
+            const entryPrice = parseFloat(document.getElementById('journalEntryPrice').value);
+            const exitPrice = parseFloat(document.getElementById('journalExitPrice').value);
             const size = parseFloat(document.getElementById('journalSize').value);
             const direction = document.getElementById('journalDirection').value;
-            const notes = document.getElementById('journalNotes').value;
+            const strategy = document.getElementById('journalStrategy').value || 'Manual';
+            const timeframe = document.getElementById('journalTimeframe').value;
+            const leverage = parseFloat(document.getElementById('journalLeverage').value) || 1;
+            const tradingFee = parseFloat(document.getElementById('journalTradingFee').value) || 0;
+            const confidence = document.getElementById('journalConfidence').value;
+            const setupQuality = document.getElementById('journalSetupQuality').value;
+            const emotionBefore = document.getElementById('journalEmotionBefore').value;
+            const emotionAfter = document.getElementById('journalEmotionAfter').value;
+            const rating = parseInt(document.getElementById('journalRating').value) || 3;
+            const tags = document.getElementById('journalTags').value || '';
+            const entryReason = document.getElementById('journalEntryReason').value || '';
+            const exitReason = document.getElementById('journalExitReason').value || '';
+            const mistakes = document.getElementById('journalMistakes').value || '';
+            const lessons = document.getElementById('journalLessons').value || '';
+            const notes = document.getElementById('journalNotes').value || '';
 
             if (isNaN(entryPrice) || isNaN(exitPrice) || isNaN(size) || entryPrice <= 0 || exitPrice <= 0 || size <= 0) {
-                alert("Please fill in all fields with valid numbers.");
+                alert("Please fill in all required fields with valid numbers.");
                 return;
             }
 
             const risk = Math.abs(entryPrice - exitPrice) / entryPrice * size;
-            const reward = risk; // simplified
+            const reward = risk;
             const rrRatio = risk > 0 ? "1 : 1.00" : "0 : 0";
+            const pnl = (exitPrice - entryPrice) * (direction === 'Long' ? 1 : -1) * (size / entryPrice);
 
             const entry = {
                 id: Date.now(),
                 pair,
+                exchange,
                 entry: entryPrice,
                 exit: exitPrice,
                 size,
@@ -1427,23 +2293,55 @@
                 reward,
                 rr: rrRatio,
                 balance: parseFloat(balance.value) || 0,
-                notes: notes || '',
-                date: new Date().toLocaleString()
+                strategy,
+                timeframe,
+                leverage,
+                tradingFee,
+                confidence,
+                setupQuality,
+                emotionBefore,
+                emotionAfter,
+                rating,
+                tags,
+                entryReason,
+                exitReason,
+                mistakes,
+                lessons,
+                notes,
+                date: new Date().toLocaleString(),
+                timestamp: Date.now(),
+                favorite: false
             };
 
             saveJournalEntry(entry);
-            renderJournal();
-
-            // Clear form
-            document.getElementById('journalEntry').value = '';
-            document.getElementById('journalExit').value = '';
+            document.getElementById('journalEntryPrice').value = '';
+            document.getElementById('journalExitPrice').value = '';
             document.getElementById('journalSize').value = '';
+            document.getElementById('journalEntryReason').value = '';
+            document.getElementById('journalExitReason').value = '';
+            document.getElementById('journalMistakes').value = '';
+            document.getElementById('journalLessons').value = '';
             document.getElementById('journalNotes').value = '';
-
+            document.getElementById('journalTags').value = '';
             alert("Trade added to journal!");
         });
 
         document.getElementById('clearJournal').addEventListener('click', clearAllJournal);
+
+        // ===============================
+        // SEARCH & FILTER EVENT LISTENERS
+        // ===============================
+        ['searchInput', 'filterDirection', 'filterResult', 'filterStrategy', 'filterTimeframe', 'filterMonth', 'sortBy'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderJournal);
+            document.getElementById(id).addEventListener('change', renderJournal);
+        });
+
+        // ===============================
+        // FLOATING ADD BUTTON
+        // ===============================
+        document.getElementById('floatingAddBtn').addEventListener('click', () => {
+            document.getElementById('journalFormCard').scrollIntoView({ behavior: 'smooth' });
+        });
 
         // ===============================
         // RESET
@@ -1502,9 +2400,6 @@
             renderJournal();
         };
 
-        // ===============================
-        // INITIAL CALCULATE
-        // ===============================
         setTimeout(calculate, 20);
     })();
 </script>
@@ -1513,19 +2408,15 @@
      SERVICE WORKER REGISTRATION
      =============================== -->
 <script>
-    // Register Service Worker for offline support
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('./sw.js')
                 .then(registration => {
                     console.log('Service Worker registered successfully!');
-                    
-                    // Check for updates
                     registration.addEventListener('updatefound', () => {
                         const newWorker = registration.installing;
                         newWorker.addEventListener('statechange', () => {
                             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                // New version available
                                 if (confirm('A new version of the app is available. Update now?')) {
                                     newWorker.postMessage({ type: 'SKIP_WAITING' });
                                     window.location.reload();
@@ -1540,7 +2431,6 @@
         });
     }
 
-    // Detect if app is running offline
     window.addEventListener('online', () => {
         console.log('App is back online!');
         const banner = document.querySelector('.offline-banner');
@@ -1548,8 +2438,6 @@
     });
 
     window.addEventListener('offline', () => {
-        console.log('App is offline!');
-        // Show offline banner if not already shown
         if (!document.querySelector('.offline-banner')) {
             const banner = document.createElement('div');
             banner.className = 'offline-banner';
@@ -1569,8 +2457,6 @@
                 box-shadow: 0 -4px 12px rgba(0,0,0,0.1);
                 animation: slideUp 0.3s ease;
             `;
-            
-            // Add animation
             const style = document.createElement('style');
             style.textContent = `
                 @keyframes slideUp {
@@ -1579,16 +2465,13 @@
                 }
             `;
             document.head.appendChild(style);
-            
             document.body.appendChild(banner);
         }
     });
 
-    // Check initial online status
     if (!navigator.onLine) {
         window.dispatchEvent(new Event('offline'));
     }
 </script>
-
 </body>
 </html>
