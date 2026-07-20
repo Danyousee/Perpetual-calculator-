@@ -1,13 +1,12 @@
-// SW.js - Improved Service Worker
+// SW.js - Complete Offline Support
 
-const CACHE_NAME = 'perpetual-risk-calculator-v3';
+const CACHE_NAME = 'perpetual-risk-calculator-v4';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',
     './manifest.json',
     './launchericon-192x192.png',
-    './launchericon-512x512.png',
-    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css'
+    './launchericon-512x512.png'
 ];
 
 // Install event - cache all assets
@@ -70,7 +69,7 @@ self.addEventListener('fetch', event => {
                         if (cachedResponse) {
                             return cachedResponse;
                         }
-                        // Offline fallback - return the main page
+                        // Return the main page as fallback
                         return caches.match('./index.html')
                             .then(fallback => {
                                 if (fallback) {
